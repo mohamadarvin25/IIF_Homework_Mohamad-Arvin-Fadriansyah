@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cascading Dropdown</title>
+</head>
+<body>
+  <h3>Cascading Dropdown Example</h3>
+
+  <label for="country">Negara:</label>
+  <select id="country">
+    <option value="">-- pilih --</option>
+    {% for cid, cname in countries.items() %}
+      <option value="{{ cid }}">{{ cname }}</option>
+    {% endfor %}
+  </select>
+
+  <br/><br/>
+
+  <label for="province">Provinsi:</label>
+  <select id="province" disabled>
+    <option value="">-- pilih --</option>
+  </select>
+
+  <br/><br/>
+
+  <label for="city">Kota:</label>
+  <select id="city" disabled>
+    <option value="">-- pilih --</option>
+  </select>
+
+  <script>
+    const countryEl  = document.getElementById("country");
+    const provEl     = document.getElementById("province");
+    const cityEl     = document.getElementById("city");
+
+    countryEl.addEventListener("change", async () => {
+      const countryId = countryEl.value;
+      // reset downstream selects
+      provEl.innerHTML = '<option value="">-- pilih --</option>';
+      cityEl.innerHTML = '<option value="">-- pilih --</option>';
+      cityEl.disabled  = true;
+
+      if (!countryId) {
+        provEl.disabled = true;
+        return;
+      }
+
+      // fetch provinces
+      const resp = await fetch(`/provinces/${countryId}`);
+      const items = await resp.json();
+      items.forEach(p => {
+        const opt = new Option(p.name, p.id);
+        provEl.add(opt);
+      });
+      provEl.disabled = false;
+    });
+
+    provEl.addEventListener("change", async () => {
+      const provId = provEl.value;
+      cityEl.innerHTML = '<option value="">-- pilih --</option>';
+
+      if (!provId) {
+        cityEl.disabled = true;
+        return;
+      }
+
+      // fetch cities
+      const resp = await fetch(`/cities/${provId}`);
+      const items = await resp.json();
+      items.forEach(c => {
+        const opt = new Option(c.name, c.id);
+        cityEl.add(opt);
+      });
+      cityEl.disabled = false;
+    });
+  </script>
+</body>
+</html>

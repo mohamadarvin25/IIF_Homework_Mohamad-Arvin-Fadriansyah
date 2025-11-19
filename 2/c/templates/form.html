@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ 'Edit' if student else 'New' }} Student</title>
+  <style>
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; }
+    .action { width: 100px; text-align: center; }
+  </style>
+</head>
+<body>
+  <h2>{{ 'Edit' if student else 'New' }} Student</h2>
+
+  <form method="post">
+    <label>Nama:&nbsp;
+      <input type="text" name="name"
+             value="{{ student.name if student else '' }}"
+             required>
+    </label>
+    <br/><br/>
+
+    <label>Kelas:&nbsp;
+      <input type="text" name="klass"
+             value="{{ student.klass if student else '' }}"
+             required>
+    </label>
+    <br/><br/>
+
+    <h3>Mata Pelajaran</h3>
+    <button type="button" onclick="addSubject()">Add Mapel</button>
+    <table id="subjects-table">
+      <thead>
+        <tr>
+          <th class="action">Action</th>
+          <th>Code</th>
+          <th>Pelajaran</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if student %}
+          {% for subj in student.subjects %}
+          <tr>
+            <td>
+              <button type="button"
+                      onclick="removeSubject(this)">
+                Delete
+              </button>
+            </td>
+            <td>
+              <input type="text" name="subject_code"
+                     value="{{ subj.code }}" required>
+            </td>
+            <td>
+              <input type="text" name="subject_name"
+                     value="{{ subj.name }}" required>
+            </td>
+          </tr>
+          {% endfor %}
+        {% endif %}
+      </tbody>
+    </table>
+
+    <br/>
+    <button type="submit">Save</button>
+  </form>
+
+  <script>
+    function addSubject() {
+      const tbody = document
+        .querySelector('#subjects-table tbody');
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td class="action">
+          <button type="button"
+                  onclick="removeSubject(this)">
+            Delete
+          </button>
+        </td>
+        <td>
+          <input type="text" name="subject_code" required>
+        </td>
+        <td>
+          <input type="text" name="subject_name" required>
+        </td>
+      `;
+      tbody.appendChild(row);
+    }
+
+    function removeSubject(btn) {
+      btn.closest('tr').remove();
+    }
+  </script>
+</body>
+</html>
